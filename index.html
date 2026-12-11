@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三国风云·挂机版</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 顶部状态栏 -->
+  <header id="top-bar">
+    <div class="top-left">
+      <span class="game-title">🏛️ 三国·挂机版</span>
+      <span class="player-info">
+        <span class="player-level">主公 Lv.<span id="player-level">1</span></span>
+        <div class="xp-bar">
+          <div class="xp-fill" id="player-xp-fill"></div>
+        </div>
+      </span>
+    </div>
+    <div class="top-right">
+      <span class="resource" title="铜钱">💰 <span id="res-coins">0</span></span>
+      <span class="resource" title="元宝">💎 <span id="res-gems">0</span></span>
+      <span class="resource" title="粮食">🌾 <span id="res-grain">0</span></span>
+      <span class="resource" title="木材">🪵 <span id="res-wood">0</span></span>
+      <button class="icon-btn" id="btn-bag" title="背包">📦</button>
+      <button class="icon-btn" id="btn-settings" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 双线动作面板 -->
+  <section id="action-bars">
+    <div class="action-panel" id="idle-panel">
+      <div class="action-header">
+        <span class="action-icon">🏛️</span>
+        <span class="action-title">内政线</span>
+        <span class="action-status" id="idle-status">空闲中</span>
+        <button class="action-stop-btn" id="idle-stop-btn" title="停止" style="display:none;">⏹ 停止</button>
+      </div>
+      <div class="action-body">
+        <div class="action-name" id="idle-action-name">--</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="idle-progress-fill"></div>
+        </div>
+        <div class="action-info">
+          <span id="idle-progress-text">0%</span>
+          <span id="idle-reward-text">--</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-panel" id="battle-panel">
+      <div class="action-header">
+        <span class="action-icon">⚔️</span>
+        <span class="action-title">战斗线</span>
+        <span class="action-status" id="battle-status">空闲中</span>
+        <button class="action-stop-btn" id="battle-stop-btn" title="停止" style="display:none;">⏹ 停止</button>
+      </div>
+      <div class="action-body">
+        <div class="action-name" id="battle-action-name">--</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="battle-progress-fill"></div>
+        </div>
+        <div class="action-info">
+          <span id="battle-progress-text">0%</span>
+          <span id="battle-power-text">战力: 0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主内容区 -->
+  <main id="main-content">
+    <!-- 左侧导航 -->
+    <nav id="side-nav">
+      <button class="nav-btn active" data-tab="idle" id="nav-idle">🏛️ 内政</button>
+      <button class="nav-btn" data-tab="battle" id="nav-battle">⚔️ 出征</button>
+      <button class="nav-btn" data-tab="generals" id="nav-generals">👥 武将</button>
+      <button class="nav-btn" data-tab="forge" id="nav-forge">🔨 锻造</button>
+      <button class="nav-btn" data-tab="inventory" id="nav-inventory">🎒 背包</button>
+      <button class="nav-btn" data-tab="recruit" id="nav-recruit">🏪 招贤</button>
+      <button class="nav-btn" data-tab="achievements" id="nav-achievements">📊 成就</button>
+      <button class="nav-btn" data-tab="leaderboard" id="nav-leaderboard">🏆 排行</button>
+      <button class="nav-btn" data-tab="settings" id="nav-settings">⚙️ 设置</button>
+    </nav>
+
+    <!-- 标签页内容 -->
+    <div id="tab-content">
+      <!-- 内政标签页 -->
+      <div class="tab-pane active" id="tab-idle">
+        <div class="tab-header">
+          <h2>🏛️ 内政管理</h2>
+          <div class="skill-tabs">
+            <button class="skill-tab active" data-skill="farm">🌾 屯田</button>
+            <button class="skill-tab" data-skill="mining">⛏️ 采矿</button>
+            <button class="skill-tab" data-skill="hunting">🏹 狩猎</button>
+            <button class="skill-tab" data-skill="barracks">🏰 兵营</button>
+          </div>
+        </div>
+        <!-- 3D 主城背景 -->
+        <div class="city-3d-container" id="city-3d-container">
+          <div class="city-3d-placeholder">🏯 主城全景</div>
+        </div>
+        <div class="tab-body">
+          <div class="action-list" id="idle-action-list">
+            <!-- 动作列表由 JS 动态生成 -->
+          </div>
+          <div class="action-detail" id="idle-action-detail">
+            <div class="detail-placeholder">选择一个动作查看详情</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 出征标签页 -->
+      <div class="tab-pane" id="tab-battle">
+        <div class="tab-header">
+          <h2>⚔️ 出征讨伐</h2>
+        </div>
+        <div class="tab-body" id="battle-container">
+          <div class="battle-layout" id="battle-layout">
+            <div class="zone-list" id="zone-list"></div>
+            <div class="battle-right" id="battle-right">
+              <div class="battlefield-2d" id="battlefield-2d">
+                <div class="battle-vs">VS</div>
+                <div class="battle-side player-side" id="player-battle-side">
+                  <div class="battle-row front-row" id="player-front-row"></div>
+                  <div class="battle-row back-row" id="player-back-row"></div>
+                </div>
+                <div class="battle-side enemy-side" id="enemy-battle-side">
+                  <div class="battle-row front-row" id="enemy-front-row"></div>
+                  <div class="battle-row back-row" id="enemy-back-row"></div>
+                </div>
+                <div class="battle-speed-control" id="battle-speed-control">
+                  <button class="speed-btn" data-speed="0.5">0.5x</button>
+                  <button class="speed-btn active" data-speed="1">1x</button>
+                  <button class="speed-btn" data-speed="2">2x</button>
+                  <button class="speed-btn" data-speed="4">4x</button>
+                </div>
+              </div>
+              <div id="stage-list-container"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 武将标签页 -->
+      <div class="tab-pane" id="tab-generals">
+        <div class="tab-header">
+          <h2>👥 武将管理</h2>
+          <div class="general-filter">
+            <span style="font-size:12px;color:var(--text-secondary);">拥有: <span id="general-count">0</span> 名</span>
+            <select id="general-sort" class="select-small">
+              <option value="power">按战力</option>
+              <option value="level">按等级</option>
+              <option value="rarity">按稀有度</option>
+            </select>
+          </div>
+        </div>
+        <div class="tab-body">
+          <div class="general-list" id="general-list">
+            <div class="detail-placeholder">暂无武将，去招贤馆招募吧！</div>
+          </div>
+          <div class="general-detail" id="general-detail">
+            <div class="detail-placeholder">选择一个武将查看详情</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 锻造标签页 -->
+      <div class="tab-pane" id="tab-forge">
+        <div class="tab-header">
+          <h2>🔨 锻造 & 炼药</h2>
+        </div>
+        <div class="tab-body" id="forge-container">
+        </div>
+      </div>
+
+      <!-- 背包标签页 -->
+      <div class="tab-pane" id="tab-inventory">
+        <div class="tab-header">
+          <h2>🎒 装备背包</h2>
+        </div>
+        <div class="tab-body" id="inventory-container">
+        </div>
+      </div>
+
+      <!-- 招贤标签页 -->
+      <div class="tab-pane" id="tab-recruit">
+        <div class="tab-header">
+          <h2>🏪 招贤馆</h2>
+        </div>
+        <div class="tab-body" style="flex-direction:column;align-items:center;justify-content:flex-start;padding-top:30px;">
+          <div class="recruit-cards">
+            <div class="recruit-card" id="recruit-normal">
+              <div class="recruit-icon">📜</div>
+              <div class="recruit-name">普通招募</div>
+              <div class="recruit-desc">消耗铜钱招募武将<br>N~SR 品质</div>
+              <div class="recruit-free" id="normal-free-text">免费招募可用</div>
+              <div class="recruit-buttons">
+                <button class="btn-secondary" id="btn-normal-single">招募 x1</button>
+                <button class="btn-primary" id="btn-normal-ten">十连招募</button>
+              </div>
+            </div>
+            <div class="recruit-card premium" id="recruit-premium">
+              <div class="recruit-icon">💎</div>
+              <div class="recruit-name">高级招募</div>
+              <div class="recruit-desc">消耗元宝招募武将<br>R~SSR 品质，十连保底SR</div>
+              <div class="recruit-free" id="premium-free-text">免费招募: --</div>
+              <div class="recruit-buttons">
+                <button class="btn-secondary" id="btn-premium-single">招募 x1</button>
+                <button class="btn-primary" id="btn-premium-ten">十连招募</button>
+              </div>
+            </div>
+          </div>
+          <div class="recruit-result" id="recruit-result" style="display:none;">
+            <h3 style="color:var(--accent-gold);margin-bottom:16px;text-align:center;">招募结果</h3>
+            <div class="recruit-result-list" id="recruit-result-list"></div>
+            <button class="btn-primary" id="btn-recruit-confirm" style="margin-top:20px;display:block;margin-left:auto;margin-right:auto;">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 成就标签页 -->
+      <div class="tab-pane" id="tab-achievements">
+        <div class="tab-header">
+          <h2>📊 成就功绩</h2>
+        </div>
+        <div class="tab-body">
+          <div class="detail-placeholder">成就系统开发中...</div>
+        </div>
+      </div>
+
+      <!-- 排行榜标签页 -->
+      <div class="tab-pane" id="tab-leaderboard">
+        <div class="tab-header">
+          <h2>🏆 排行榜</h2>
+        </div>
+        <div class="tab-body" style="flex-direction:column;gap:12px;">
+          <div class="leaderboard-tabs" id="leaderboard-tabs">
+            <button class="lb-tab active" data-type="power">⚔️ 战力</button>
+            <button class="lb-tab" data-type="collection">📚 收集</button>
+            <button class="lb-tab" data-type="progress">🏆 进度</button>
+            <button class="lb-tab" data-type="battles">⚔️ 征战</button>
+            <button class="lb-tab" data-type="playtime">⏱️ 时长</button>
+          </div>
+          <div class="leaderboard-list" id="leaderboard-list">
+            <div class="detail-placeholder">加载中...</div>
+          </div>
+          <div class="leaderboard-mine" id="leaderboard-mine"></div>
+        </div>
+      </div>
+
+      <!-- 设置标签页 -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="tab-header">
+          <h2>⚙️ 设置</h2>
+        </div>
+        <div class="tab-body" style="flex-direction:column;gap:16px;">
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:500px;">
+            <h3 style="color:var(--text-primary);margin-bottom:16px;font-size:15px;">🎮 游戏设置</h3>
+
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">⚔️ 战斗速度</div>
+              <div style="display:flex;gap:6px;">
+                <button class="speed-btn" data-speed="0.5">0.5x</button>
+                <button class="speed-btn" data-speed="1">1x</button>
+                <button class="speed-btn" data-speed="2">2x</button>
+                <button class="speed-btn" data-speed="4">4x</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px;">
+              <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">🖼️ 画质</div>
+              <div style="display:flex;gap:6px;">
+                <button class="quality-btn" data-quality="low">低</button>
+                <button class="quality-btn" data-quality="medium">中</button>
+                <button class="quality-btn" data-quality="high">高</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span style="font-size:12px;color:var(--text-secondary);">🔊 音效</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-sound" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;color:var(--text-secondary);">🎵 音乐</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-music" checked>
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">
+              <span style="font-size:12px;color:var(--text-secondary);">📊 性能监控</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="setting-perf-monitor">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:500px;">
+            <h3 style="color:var(--text-primary);margin-bottom:12px;font-size:15px;">🧪 测试模式</h3>
+            <p style="color:var(--text-secondary);font-size:12px;margin-bottom:16px;line-height:1.6;">
+              一键拉满所有资源、武将、技能等级。用于测试功能。
+            </p>
+            <button class="btn-secondary" id="btn-test-mode">启用测试模式</button>
+          </div>
+
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:500px;">
+            <h3 style="color:var(--text-primary);margin-bottom:12px;font-size:15px;">💾 存档管理</h3>
+            <p style="color:var(--text-secondary);font-size:12px;margin-bottom:16px;line-height:1.6;">
+              导出/导入存档，或重置游戏。
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-secondary" id="btn-export-save">导出存档</button>
+              <button class="btn-secondary" id="btn-import-save">导入存档</button>
+              <button class="btn-secondary" id="btn-reset-save" style="color:var(--accent-red);border-color:rgba(233,69,96,0.3);">重置存档</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:500px;">
+            <h3 style="color:var(--text-primary);margin-bottom:12px;font-size:15px;">🌟 转生 / 周目</h3>
+            <div id="prestige-info" style="font-size:12px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px;">
+              加载中...
+            </div>
+            <button class="btn btn-primary" id="btn-prestige" style="background:linear-gradient(135deg,#f59e0b,#ef4444);border:none;">
+              🌟 立即转生
+            </button>
+          </div>
+
+          <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:10px;padding:20px;max-width:500px;">
+            <h3 style="color:var(--text-primary);margin-bottom:12px;font-size:15px;">ℹ️ 游戏信息</h3>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:2;">
+              <div>版本: v0.2 (Phase 2)</div>
+              <div id="play-time-info">游戏时长: --</div>
+              <div id="save-time-info">上次保存: --</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部战斗日志 -->
+  <footer id="log-bar">
+    <div class="log-header">
+      <span>📜 战报日志</span>
+      <button class="log-toggle" id="log-toggle">▼</button>
+    </div>
+    <div class="log-content" id="log-content">
+      <div class="log-line log-system">欢迎来到三国风云·挂机版！</div>
+    </div>
+  </footer>
+
+  <!-- 飘字容器 -->
+  <div id="float-text-container"></div>
+
+  <!-- 离线收益弹窗 -->
+  <div class="modal-overlay" id="offline-modal" style="display:none;">
+    <div class="modal">
+      <h3>🌙 离线收益</h3>
+      <p>你离开了 <span id="offline-duration">--</span></p>
+      <div class="offline-rewards" id="offline-rewards"></div>
+      <button class="btn-primary" id="offline-confirm">领取奖励</button>
+    </div>
+  </div>
+
+  <!-- 装备详情/强化弹窗 -->
+  <div class="modal-overlay" id="equip-modal" style="display:none;">
+    <div class="modal equip-modal">
+      <div class="modal-header">
+        <h3 id="equip-modal-title">装备详情</h3>
+        <span class="modal-close" id="equip-modal-close">×</span>
+      </div>
+      <div id="equip-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 装备选择弹窗（武将详情穿戴用） -->
+  <div class="modal-overlay" id="equip-select-modal" style="display:none;">
+    <div class="modal equip-select-modal">
+      <div class="modal-header">
+        <h3 id="equip-select-title">选择装备</h3>
+        <span class="modal-close" id="equip-select-close">×</span>
+      </div>
+      <div id="equip-select-list" class="equip-select-list"></div>
+    </div>
+  </div>
+
+  <!-- 战斗结算弹窗 -->
+  <div class="modal-overlay" id="battle-result-modal" style="display:none;">
+    <div class="modal battle-result-modal">
+      <div class="br-header">
+        <div class="br-title" id="br-title">战斗胜利！</div>
+        <div class="br-subtitle" id="br-subtitle"></div>
+      </div>
+      <div class="br-body" id="br-body"></div>
+      <div class="br-footer">
+        <button class="btn btn-primary" id="br-confirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== JS 引入（按依赖顺序） ========== -->
+
+  <!-- 工具层 -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/events.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/save.js"></script>
+  <script src="js/utils/pixel_avatar.js"></script>
+  <script src="js/utils/perf_monitor.js"></script>
+
+  <!-- 游戏逻辑层 -->
+  <script src="js/game/resources.js"></script>
+  <script src="js/game/skills.js"></script>
+  <script src="js/game/barracks.js"></script>
+  <script src="js/game/actions.js"></script>
+  <script src="js/game/general_data.js"></script>
+  <script src="js/game/general.js"></script>
+  <script src="js/game/recruit.js"></script>
+  <script src="js/game/zone_data.js"></script>
+  <script src="js/game/skill_system.js"></script>
+  <script src="js/game/battle.js"></script>
+  <script src="js/game/equipment_data.js"></script>
+  <script src="js/game/equipment.js"></script>
+  <script src="js/game/bonds.js"></script>
+  <script src="js/game/achievements.js"></script>
+  <script src="js/game/formation.js"></script>
+  <script src="js/game/prestige.js"></script>
+
+  <!-- Three.js 层（CDN 引入 + 本地封装） -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="js/three/scene3d.js"></script>
+  <script src="js/three/general3d.js"></script>
+  <script src="js/three/battle3d.js"></script>
+  <script src="js/three/effects3d.js"></script>
+  <script src="js/three/city3d.js"></script>
+
+  <!-- UI 层 -->
+  <script src="js/ui/ui.js"></script>
+  <script src="js/ui/ui_actions.js"></script>
+  <script src="js/ui/ui_generals.js"></script>
+  <script src="js/ui/ui_recruit.js"></script>
+  <script src="js/ui/ui_battle.js"></script>
+  <script src="js/ui/ui_forge.js"></script>
+  <script src="js/ui/ui_inventory.js"></script>
+  <script src="js/ui/ui_settings.js"></script>
+  <script src="js/ui/ui_achievements.js"></script>
+  <script src="js/ui/ui_tutorial.js"></script>
+  <script src="js/game/leaderboard.js"></script>
+  <script src="js/ui/ui_leaderboard.js"></script>
+
+  <!-- 入口 -->
+  <script src="js/main.js"></script>
+</body>
+</html>
